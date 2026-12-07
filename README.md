@@ -1,6 +1,6 @@
 # Dự đoán lượt thuê xe đạp theo giờ tại Seoul
 
-Dự án dùng **Poisson GAM** để dự đoán số lượt thuê xe trong một giờ dựa trên lịch và thời tiết. Trên 1.270 giờ test, mô hình đạt **MAE 138,81 lượt/giờ**, thấp hơn **66,3%** so với baseline dự đoán bằng lượt thuê trung bình của cùng giờ trên tập train. [Notebook](Gam_poisson.ipynb) · [Báo cáo](REPORT.md)
+Dự án dùng **Poisson GAM** để dự đoán số lượt thuê xe trong một giờ dựa trên lịch và thời tiết. Trên 1.270 giờ test, mô hình đạt **MAE 138,81 lượt/giờ**, thấp hơn **66,3%** so với baseline dự đoán bằng lượt thuê trung bình của cùng giờ trên tập train. [Notebook](Gam_poisson.ipynb)
 
 ## Dữ liệu và cách đánh giá
 

@@ -9,10 +9,10 @@ Notebook giữ 8.465 giờ hệ thống hoạt động, kể cả các giờ có
 ## Chạy notebook
 
 1. Mở terminal tại thư mục dự án. Dùng Python **3.12.3** và kiểm tra `SeoulBikeData.csv` nằm cùng thư mục với `Gam_poisson.ipynb`.
-2. Cài các phiên bản thư viện đã dùng để tạo kết quả.
+2. Cài các phiên bản thư viện đã dùng để tạo kết quả từ [`requirement.txt`](requirement.txt).
 
    ```shell
-   python -m pip install numpy==1.26.4 pandas==2.2.2 scipy==1.16.3 matplotlib==3.10.3 seaborn==0.13.2 scikit-learn==1.8.0 pygam==0.12.0 threadpoolctl==3.6.0 ipykernel==7.1.0
+   python -m pip install -r requirement.txt
    ```
 
 3. Mở notebook trong VS Code, chọn kernel của môi trường vừa cài rồi chọn **Run All**. Nếu kernel đã mở trước khi cài thư viện, hãy khởi động lại kernel.

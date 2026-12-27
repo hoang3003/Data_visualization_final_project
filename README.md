@@ -1,24 +1,61 @@
-# Dự đoán lượt thuê xe đạp theo giờ tại Seoul
+# Seoul Bike Rental Demand Prediction
 
-Dự án dùng **Poisson GAM** để dự đoán số lượt thuê xe trong một giờ dựa trên lịch và thời tiết. Trên 1.270 giờ test, mô hình đạt **MAE 138,81 lượt/giờ**, thấp hơn **66,3%** so với baseline dự đoán bằng lượt thuê trung bình của cùng giờ trên tập train. [Notebook](Gam_poisson.ipynb)
+A Poisson generalized additive model (GAM) predicts hourly bike rentals in Seoul from calendar and weather variables. It achieved **MAE 138.81 rentals/hour**, **66.3% below** the training-hour-average baseline on 1,270 randomly held-out hours.
 
-## Dữ liệu và cách đánh giá
+## Results
 
-Notebook giữ 8.465 giờ hệ thống hoạt động, kể cả các giờ có 0 lượt thuê. Dữ liệu được chia ngẫu nhiên theo từng bản ghi ngày–giờ với tỷ lệ **70/15/15** và seed **`42`**, cho 5.925 giờ train, 1.270 giờ validation và 1.270 giờ test. Notebook khớp Poisson GAM một lần trên train với cấu hình cố định gồm **16** hàm cơ sở cho spline giờ, **10** cho mỗi spline thời tiết và **λ = 10**. Sau đó, notebook tính sai số trên validation và test. [Dữ liệu Seoul Bike Sharing Demand](https://archive.ics.uci.edu/dataset/560/seoul%2Bbike%2Bsharing%2Bdemand)
+| Model | Test MAE ↓ | Test RMSE ↓ | Test R² ↑ |
+| --- | ---: | ---: | ---: |
+| Hourly-average baseline | 412.07 | 530.34 | 0.332 |
+| Poisson GAM | **138.81** | **221.82** | **0.883** |
 
-## Chạy notebook
+MAE and RMSE are measured in rentals per hour. Both models were evaluated on the same records. The table and figure come from the saved outputs in [`Gam_poisson.ipynb`](Gam_poisson.ipynb).
 
-1. Mở terminal tại thư mục dự án. Dùng Python **3.12.3** và kiểm tra `SeoulBikeData.csv` nằm cùng thư mục với `Gam_poisson.ipynb`.
-2. Cài các phiên bản thư viện đã dùng để tạo kết quả từ [`requirement.txt`](requirement.txt).
+![Two scatterplots comparing actual and predicted rentals for the hourly baseline and Poisson GAM on the held-out hours](docs/figures/actual-vs-predicted.png)
 
-   ```shell
-   python -m pip install -r requirement.txt
-   ```
+## Problem Statement
 
-3. Mở notebook trong VS Code, chọn kernel của môi trường vừa cài rồi chọn **Run All**. Nếu kernel đã mở trước khi cài thư viện, hãy khởi động lại kernel.
+Estimate the number of bikes rented in a given operating hour. The baseline tests how much calendar and weather features add beyond the average historical demand at that hour of day.
 
-## Kết quả trong notebook
+## Dataset
 
-- **RQ1** mô tả nhu cầu trên tập train theo giờ, ngày thường và cuối tuần, mùa và điều kiện thời tiết.
-- **RQ2** so sánh Poisson GAM với baseline trên cùng tập test bằng MAE, RMSE, R² và biểu đồ thực tế so với dự đoán.
-- **RQ3** đối chiếu lượt thuê trung bình thực tế và dự đoán theo giờ trên cùng các bản ghi test, vẽ các thành phần thời tiết và phân tích sai số theo giờ và tình trạng mưa.
+The repository includes [Seoul Bike Sharing Demand](https://archive.ics.uci.edu/dataset/560/seoul%2Bbike%2Bsharing%2Bdemand) from the UCI Machine Learning Repository as [`SeoulBikeData.csv`](SeoulBikeData.csv). The notebook retains all 8,465 operating hours, including hours with zero rentals. It randomly splits hourly records using seed 42 into 5,925 training, 1,270 validation, and 1,270 test records.
+
+## Methodology
+
+1. Validate the timestamps and rental counts, then encode calendar features and identify operating hours.
+2. Fit a baseline that predicts the mean training-set demand for each hour of day.
+3. Fit a Poisson GAM on the training set with a cyclic hour spline (16 basis functions), weather splines (10 basis functions each), calendar factors, and hour interactions for weekends and holidays. The spline smoothing penalty is fixed at 10.
+4. Check convergence and validation predictions, then evaluate both models on the held-out test records. Explore hourly errors and weather partial effects.
+
+## Installation
+
+Use Python 3.12. The notebook was developed with Python 3.12.3.
+
+```bash
+git clone https://github.com/hoang3003/Data_visualization_final_project.git
+cd Data_visualization_final_project
+python -m venv .venv
+# macOS/Linux: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirement.txt
+```
+
+## Usage
+
+From the repository root, open [`Gam_poisson.ipynb`](Gam_poisson.ipynb) in VS Code with the Jupyter extension, select the `.venv` kernel, and run all cells. The notebook expects the bundled CSV alongside it and displays the metrics and figures inline.
+
+## Repository Structure
+
+| Path | Purpose |
+| --- | --- |
+| [`Gam_poisson.ipynb`](Gam_poisson.ipynb) | Data checks, exploratory analysis, fit, evaluation, and interpretation |
+| [`SeoulBikeData.csv`](SeoulBikeData.csv) | Input dataset |
+| [`requirement.txt`](requirement.txt) | Pinned notebook dependencies |
+| [`docs/figures/`](docs/figures/) | Figure exported from the saved evaluation output |
+
+## Limitations
+
+- Randomly sampled hours can be close in time across splits. A chronological holdout would be needed to measure future-period forecasting performance.
+- The model covers operating hours in one city. Using it for future hours would require weather inputs available at prediction time.
+- Partial effects describe associations in the fitted model. They do not establish causal effects.

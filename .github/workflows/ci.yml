@@ -1,0 +1,25 @@
+name: Project checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirement.txt
+      - run: python -m pip install -r requirement.txt nbclient==0.10.2 ruff==0.11.13
+      - run: python -m pip check
+      - run: ruff check --select E9,F63,F7,F82 Gam_poisson.ipynb tests
+      - run: python tests/check_notebook.py
